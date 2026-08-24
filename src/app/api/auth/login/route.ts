@@ -39,6 +39,11 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user!.id).single();
 
-  const destination = profile?.role === 'workshop_manager' ? '/dashboard/inspections' : '/shopfloor/scan';
+  const destination =
+    profile?.role === 'workshop_manager'
+      ? '/dashboard/inspections'
+      : profile?.role === 'technician'
+        ? '/shopfloor/my-tasks'
+        : '/shopfloor/scan';
   return NextResponse.redirect(new URL(destination, request.url), 303);
 }

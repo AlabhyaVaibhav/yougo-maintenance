@@ -5,9 +5,8 @@ test('technician advances an assigned task from pending to in_progress', async (
   await page.fill('input[name=email]', 'tech@yougo.test');
   await page.fill('input[name=password]', 'password123');
   await page.click('button[type=submit]');
-  await expect(page).toHaveURL(/\/shopfloor\/scan/);
+  await expect(page).toHaveURL(/\/shopfloor\/my-tasks/);
 
-  await page.goto('/shopfloor/my-tasks');
   await page.click('ul li a >> nth=0');
   await expect(page.locator('text=Status: pending')).toBeVisible();
 
