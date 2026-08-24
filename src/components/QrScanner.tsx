@@ -10,6 +10,7 @@ export function QrScanner({ onScan }: { onScan: (value: string) => void }) {
   useEffect(() => {
     const scanner = new Html5Qrcode(containerId);
     scannerRef.current = scanner;
+    let cancelled = false;
 
     scanner
       .start(
@@ -21,12 +22,27 @@ export function QrScanner({ onScan }: { onScan: (value: string) => void }) {
         },
         () => {}
       )
+      .then(() => {
+        // If cleanup already ran before start() resolved (e.g. StrictMode's
+        // dev-mode double-invoke), stop the scanner now instead of leaving
+        // the camera open.
+        if (cancelled) {
+          scanner.stop().catch(() => {});
+        }
+      })
       .catch(() => {
         // Camera unavailable or permission denied — caller falls back to manual entry.
       });
 
     return () => {
-      scanner.stop().catch(() => {});
+      cancelled = true;
+      try {
+        // Html5Qrcode.stop() throws synchronously (not a promise rejection)
+        // if the scanner never finished starting — guard both paths.
+        scanner.stop().catch(() => {});
+      } catch {
+        // Scanner was never started; nothing to stop.
+      }
     };
   }, [onScan]);
 
