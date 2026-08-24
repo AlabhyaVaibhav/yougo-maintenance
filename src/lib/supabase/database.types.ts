@@ -135,6 +135,11 @@ export interface Database {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      update_own_task_status: {
+        Args: { p_task_id: string; p_status: TaskStatus };
+        Returns: void;
+      };
+    };
   };
 }
