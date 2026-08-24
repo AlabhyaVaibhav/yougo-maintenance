@@ -1,5 +1,3 @@
-import { login } from '@/lib/actions/auth';
-
 export default async function LoginPage({
   searchParams,
 }: {
@@ -10,7 +8,7 @@ export default async function LoginPage({
     <main className="mx-auto mt-20 max-w-sm p-4">
       <h1 className="mb-4 text-xl font-semibold">YouGo Workshop Login</h1>
       {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
-      <form action={login} className="flex flex-col gap-3">
+      <form method="POST" action="/api/auth/login" className="flex flex-col gap-3">
         <input name="email" type="email" placeholder="Email" required className="border p-2" />
         <input name="password" type="password" placeholder="Password" required className="border p-2" />
         <button type="submit" className="bg-black p-2 text-white">

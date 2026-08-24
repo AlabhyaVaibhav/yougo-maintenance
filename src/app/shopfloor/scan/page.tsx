@@ -1,13 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { QrScanner } from '@/components/QrScanner';
 import { findVehicleByQrValue, createIntake } from '@/lib/actions/intake';
 
 export default function ScanPage() {
   const [vehicle, setVehicle] = useState<{ id: string; registration_number: string; model: string } | null>(null);
-  const [manualQuery, setManualQuery] = useState('');
   const [error, setError] = useState('');
+  // Uncontrolled on purpose: a controlled input tied to React state can lose
+  // text typed before hydration finishes — the DOM value updates immediately,
+  // but the change event that would sync it into state is dropped because no
+  // listener is attached yet, and the next re-render then overwrites the DOM
+  // value back to the stale (empty) state. Reading the ref's live DOM value
+  // at search time sidesteps that race entirely.
+  const manualQueryRef = useRef<HTMLInputElement>(null);
 
   async function handleScan(qrValue: string) {
     const found = await findVehicleByQrValue(qrValue);
@@ -19,6 +25,7 @@ export default function ScanPage() {
   }
 
   async function handleManualSearch() {
+    const manualQuery = manualQueryRef.current?.value ?? '';
     const found = await findVehicleByQrValue(manualQuery);
     if (!found) {
       setError(`No vehicle found matching "${manualQuery}".`);
@@ -51,8 +58,8 @@ export default function ScanPage() {
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex max-w-sm gap-2">
         <input
-          value={manualQuery}
-          onChange={(e) => setManualQuery(e.target.value)}
+          ref={manualQueryRef}
+          defaultValue=""
           placeholder="Or enter vehicle QR/registration code"
           className="flex-1 border p-2"
         />
