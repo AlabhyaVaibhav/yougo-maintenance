@@ -155,6 +155,16 @@ $$;
 grant insert on profiles to service_role;
 grant insert on vehicles to service_role;
 
+-- RLS policies only restrict *rows* — Postgres still requires the base table-level
+-- GRANT before a role can attempt an operation at all. Tables created in this
+-- migration don't inherit the `authenticated` role's default privileges
+-- automatically, so grant broadly here and let the RLS policies above (already
+-- reviewed) do the actual fine-grained access control, matching Supabase's own
+-- standard project convention.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+
 -- Storage
 
 insert into storage.buckets (id, name, public) values ('inspection-photos', 'inspection-photos', false);
