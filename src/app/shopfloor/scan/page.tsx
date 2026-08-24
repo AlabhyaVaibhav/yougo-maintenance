@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { QrScanner } from '@/components/QrScanner';
-import { findVehicleByQrValue, createIntake } from '@/lib/actions/intake';
+import { findVehicleByQrValue, searchVehiclesByRegistration, createIntake } from '@/lib/actions/intake';
 
 export default function ScanPage() {
   const [vehicle, setVehicle] = useState<{ id: string; registration_number: string; model: string } | null>(null);
@@ -27,11 +27,17 @@ export default function ScanPage() {
   async function handleManualSearch() {
     const manualQuery = manualQueryRef.current?.value ?? '';
     const found = await findVehicleByQrValue(manualQuery);
-    if (!found) {
+    if (found) {
+      setVehicle(found);
+      return;
+    }
+
+    const matches = await searchVehiclesByRegistration(manualQuery);
+    if (matches.length === 0) {
       setError(`No vehicle found matching "${manualQuery}".`);
       return;
     }
-    setVehicle(found);
+    setVehicle(matches[0]);
   }
 
   if (vehicle) {
