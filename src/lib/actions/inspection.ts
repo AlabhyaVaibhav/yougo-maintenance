@@ -34,10 +34,12 @@ export async function createInspection(formData: FormData) {
     const { error: uploadError } = await supabase.storage.from('inspection-photos').upload(path, photo);
     if (uploadError) throw uploadError;
 
-    const { data: { publicUrl } } = supabase.storage.from('inspection-photos').getPublicUrl(path);
+    // The inspection-photos bucket is private, so we store the storage path
+    // here and resolve it to a short-lived signed URL at read time instead
+    // of a getPublicUrl() result, which would not actually be fetchable.
     const { error: photoRowError } = await supabase
       .from('inspection_photos')
-      .insert({ inspection_id: inspection.id, url: publicUrl });
+      .insert({ inspection_id: inspection.id, url: path });
     if (photoRowError) throw photoRowError;
   }
 
