@@ -1,5 +1,4 @@
 import { createClient } from '@/lib/supabase/server';
-import { updateTaskStatus } from '@/lib/actions/tasks';
 
 const NEXT_STATUS: Record<string, string | null> = {
   pending: 'in_progress',
@@ -24,7 +23,7 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ tas
       <h2 className="font-semibold">{task?.description}</h2>
       <p>Status: {task?.status}</p>
       {nextStatus && (
-        <form action={updateTaskStatus}>
+        <form method="POST" action="/api/tasks/status">
           <input type="hidden" name="taskId" value={taskId} />
           <input type="hidden" name="currentStatus" value={task?.status} />
           <input type="hidden" name="newStatus" value={nextStatus} />
