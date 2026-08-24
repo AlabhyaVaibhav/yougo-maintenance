@@ -11,6 +11,19 @@ import { createClient } from '@/lib/supabase/server';
 // click doesn't "finish" until the destination page — with cookies applied —
 // has loaded.
 export async function POST(request: Request) {
+  // Server Actions get CSRF protection for free (Next.js compares Origin to
+  // Host and rejects the mismatch). A plain Route Handler doesn't, so a
+  // cross-site <form method="POST" action="https://this-app/api/auth/login">
+  // would otherwise be able to log a victim's browser into an
+  // attacker-controlled account (login CSRF) and have the Set-Cookie land in
+  // their session. A same-origin form POST always carries a matching Origin
+  // header, so this only blocks cross-origin forgeries.
+  const origin = request.headers.get('origin');
+  const host = request.headers.get('host');
+  if (!origin || new URL(origin).host !== host) {
+    return NextResponse.json({ error: 'Invalid origin' }, { status: 403 });
+  }
+
   const formData = await request.formData();
   const email = String(formData.get('email'));
   const password = String(formData.get('password'));
