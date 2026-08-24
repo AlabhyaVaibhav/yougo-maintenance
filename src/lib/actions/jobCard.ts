@@ -10,6 +10,14 @@ export async function createJobCardWithTasks(formData: FormData) {
   const descriptions = formData.getAll('taskDescription') as string[];
   const assignees = formData.getAll('taskAssignee') as string[];
 
+  const tasks = descriptions
+    .map((description, i) => ({ description, assigned_to: assignees[i] }))
+    .filter((t) => t.description.trim() !== '');
+
+  if (tasks.length === 0 || tasks.some((t) => !t.assigned_to || t.assigned_to.trim() === '')) {
+    throw new Error('Every task needs both a description and an assigned technician.');
+  }
+
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -19,10 +27,6 @@ export async function createJobCardWithTasks(formData: FormData) {
     .select('id')
     .single();
   if (error) throw error;
-
-  const tasks = descriptions
-    .map((description, i) => ({ description, assigned_to: assignees[i] }))
-    .filter((t) => t.description.trim() !== '');
 
   const { error: tasksError } = await supabase
     .from('job_card_tasks')
