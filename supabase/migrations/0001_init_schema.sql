@@ -148,6 +148,13 @@ begin
 end;
 $$;
 
+-- The seed script (scripts/seed.ts) writes profiles and vehicles directly using the
+-- service_role key, bypassing RLS but still subject to base table grants. New tables
+-- in this migration don't inherit service_role's default privileges automatically, so
+-- grant exactly what the seed script needs, nothing broader.
+grant insert on profiles to service_role;
+grant insert on vehicles to service_role;
+
 -- Storage
 
 insert into storage.buckets (id, name, public) values ('inspection-photos', 'inspection-photos', false);
