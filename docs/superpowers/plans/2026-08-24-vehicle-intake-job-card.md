@@ -88,11 +88,21 @@ yougo/
 
 - [ ] **Step 1: Scaffold the Next.js app**
 
+This worktree already contains a `docs/` directory and a `.superpowers/` tooling
+directory, so scaffold into a temp directory and merge rather than running
+`create-next-app` directly against a non-empty target (its empty-directory
+check may refuse or prompt):
+
 ```bash
-npx create-next-app@latest . --typescript --tailwind --app --no-src-dir=false --eslint --import-alias "@/*"
+npx create-next-app@latest /tmp/yougo-scaffold --typescript --tailwind --app --eslint --import-alias "@/*" --use-npm --yes
+cp -a /tmp/yougo-scaffold/. .
+rm -rf /tmp/yougo-scaffold
+echo ".superpowers/" >> .gitignore
 ```
 
-Answer prompts: yes to Tailwind, App Router, `src/` directory, `@/*` import alias.
+The `--yes` flag skips interactive prompts, defaulting to Tailwind, App Router,
+`src/` directory, and the `@/*` import alias — verify `src/app/` exists after
+the copy to confirm those defaults landed.
 
 - [ ] **Step 2: Install runtime dependencies**
 
@@ -136,6 +146,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/e2e',
   timeout: 30_000,
+  workers: 1,
   use: {
     baseURL: 'http://localhost:3000',
   },
@@ -146,6 +157,12 @@ export default defineConfig({
   },
 });
 ```
+
+`workers: 1` is required, not a performance knob: every spec file in this plan
+hits the same local Supabase dev database with no per-test transactional
+isolation, and several tests (Tasks 9, 11, 13) find "their" row via
+"most recently created/updated" (`nth=0`) — that ordering is only safe under
+strictly serial execution.
 
 - [ ] **Step 6: Add npm scripts**
 
@@ -1526,6 +1543,24 @@ Create `tests/e2e/job-card-creation.spec.ts`:
 import { test, expect } from '@playwright/test';
 
 test('workshop manager creates a job card with an assigned task', async ({ page }) => {
+  // Set up: job card creation starts from an existing inspection, and nothing
+  // earlier in the suite submits a completed one — create it here first, as
+  // the inspector.
+  await page.goto('/login');
+  await page.fill('input[name=email]', 'inspector@yougo.test');
+  await page.fill('input[name=password]', 'password123');
+  await page.click('button[type=submit]');
+  await expect(page).toHaveURL(/\/shopfloor\/scan/);
+
+  await page.fill('input[placeholder*="registration"]', 'YOUGO-VH-001');
+  await page.click('text=Find');
+  await page.fill('input[name=odometerKm]', '10000');
+  await page.click('text=Start Intake');
+  await expect(page).toHaveURL(/\/shopfloor\/inspect\//);
+  await page.click('text=Submit Inspection');
+  await expect(page).toHaveURL(/\/shopfloor\/scan/);
+
+  // Now act as the workshop manager and turn that inspection into a job card.
   await page.goto('/login');
   await page.fill('input[name=email]', 'manager@yougo.test');
   await page.fill('input[name=password]', 'password123');
@@ -1542,7 +1577,7 @@ test('workshop manager creates a job card with an assigned task', async ({ page 
 });
 ```
 
-Note: this test requires at least one inspection to already exist (submit one via the Task 8 flow first, e.g. by running `tests/e2e/intake.spec.ts` + manually completing an inspection, or via a `beforeAll` seed step). It also asserts task detail is visible on the job card page, which Task 10 builds — run it after Task 10.
+Note: this test is self-contained (creates its own inspection). It still asserts task detail rendering on the job card detail page, which Task 10 builds — run it after Task 10, not now.
 
 - [ ] **Step 5: Verify build compiles**
 
