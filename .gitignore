@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# serwist (generated PWA service worker build output)
+/public/sw.js
+
 # production
 /build
 
