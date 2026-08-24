@@ -3,10 +3,12 @@
 import { useRef, useState } from 'react';
 import { QrScanner } from '@/components/QrScanner';
 import { findVehicleByQrValue, searchVehiclesByRegistration, createIntake } from '@/lib/actions/intake';
+import { SubmitButton } from '@/components/SubmitButton';
 
 export default function ScanPage() {
   const [vehicle, setVehicle] = useState<{ id: string; registration_number: string; model: string } | null>(null);
   const [error, setError] = useState('');
+  const [searching, setSearching] = useState(false);
   // Uncontrolled on purpose: a controlled input tied to React state can lose
   // text typed before hydration finishes — the DOM value updates immediately,
   // but the change event that would sync it into state is dropped because no
@@ -25,19 +27,24 @@ export default function ScanPage() {
   }
 
   async function handleManualSearch() {
-    const manualQuery = manualQueryRef.current?.value ?? '';
-    const found = await findVehicleByQrValue(manualQuery);
-    if (found) {
-      setVehicle(found);
-      return;
-    }
+    setSearching(true);
+    try {
+      const manualQuery = manualQueryRef.current?.value ?? '';
+      const found = await findVehicleByQrValue(manualQuery);
+      if (found) {
+        setVehicle(found);
+        return;
+      }
 
-    const matches = await searchVehiclesByRegistration(manualQuery);
-    if (matches.length === 0) {
-      setError(`No vehicle found matching "${manualQuery}".`);
-      return;
+      const matches = await searchVehiclesByRegistration(manualQuery);
+      if (matches.length === 0) {
+        setError(`No vehicle found matching "${manualQuery}".`);
+        return;
+      }
+      setVehicle(matches[0]);
+    } finally {
+      setSearching(false);
     }
-    setVehicle(matches[0]);
   }
 
   if (vehicle) {
@@ -51,9 +58,9 @@ export default function ScanPage() {
           Odometer (km)
           <input name="odometerKm" type="number" min={0} required className="w-full border p-2" />
         </label>
-        <button type="submit" className="bg-black p-2 text-white">
+        <SubmitButton pendingLabel="Starting…" className="bg-black p-2 text-white">
           Start Intake
-        </button>
+        </SubmitButton>
       </form>
     );
   }
@@ -69,8 +76,8 @@ export default function ScanPage() {
           placeholder="Or enter vehicle QR/registration code"
           className="flex-1 border p-2"
         />
-        <button onClick={handleManualSearch} className="bg-black px-3 text-white">
-          Find
+        <button onClick={handleManualSearch} disabled={searching} className="bg-black px-3 text-white disabled:opacity-60">
+          {searching ? 'Finding…' : 'Find'}
         </button>
       </div>
     </div>

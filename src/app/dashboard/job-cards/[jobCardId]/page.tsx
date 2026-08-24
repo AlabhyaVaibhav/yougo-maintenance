@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { updateTaskCost, closeJobCard } from '@/lib/actions/jobCard';
 import { canCloseJobCard, jobCardTotalCost, deriveJobCardStatus } from '@/lib/domain/jobCard';
+import { SubmitButton } from '@/components/SubmitButton';
 
 export default async function JobCardDetailPage({
   params,
@@ -45,7 +46,7 @@ export default async function JobCardDetailPage({
                   <input type="hidden" name="jobCardId" value={jobCardId} />
                   <input name="partsCost" type="number" step="0.01" defaultValue={t.parts_cost} className="w-24 border p-1" />
                   <input name="laborCost" type="number" step="0.01" defaultValue={t.labor_cost} className="w-24 border p-1" />
-                  <button type="submit">Save</button>
+                  <SubmitButton pendingLabel="Saving…">Save</SubmitButton>
                 </form>
               </td>
             </tr>
@@ -56,9 +57,9 @@ export default async function JobCardDetailPage({
       {canClose && (
         <form action={closeJobCard}>
           <input type="hidden" name="jobCardId" value={jobCardId} />
-          <button type="submit" className="bg-black p-2 text-white">
+          <SubmitButton pendingLabel="Closing…" className="bg-black p-2 text-white">
             Close Job Card
-          </button>
+          </SubmitButton>
         </form>
       )}
     </div>

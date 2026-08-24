@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { PostSubmitButton } from '@/components/PostSubmitButton';
 
 const NEXT_STATUS: Record<string, string | null> = {
   pending: 'in_progress',
@@ -27,9 +28,9 @@ export default async function TaskDetailPage({ params }: { params: Promise<{ tas
           <input type="hidden" name="taskId" value={taskId} />
           <input type="hidden" name="currentStatus" value={task?.status} />
           <input type="hidden" name="newStatus" value={nextStatus} />
-          <button type="submit" className="bg-black p-2 text-white">
+          <PostSubmitButton pendingLabel="Updating…" className="bg-black p-2 text-white">
             Mark as {nextStatus.replace('_', ' ')}
-          </button>
+          </PostSubmitButton>
         </form>
       )}
     </div>

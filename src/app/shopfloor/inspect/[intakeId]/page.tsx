@@ -1,5 +1,6 @@
 import { ChecklistForm } from '@/components/ChecklistForm';
 import { createInspection } from '@/lib/actions/inspection';
+import { SubmitButton } from '@/components/SubmitButton';
 
 export default async function InspectPage({ params }: { params: Promise<{ intakeId: string }> }) {
   const { intakeId } = await params;
@@ -16,9 +17,9 @@ export default async function InspectPage({ params }: { params: Promise<{ intake
         Photos
         <input type="file" name="photos" accept="image/*" multiple className="w-full" />
       </label>
-      <button type="submit" className="bg-black p-2 text-white">
+      <SubmitButton pendingLabel="Submitting…" className="bg-black p-2 text-white">
         Submit Inspection
-      </button>
+      </SubmitButton>
     </form>
   );
 }

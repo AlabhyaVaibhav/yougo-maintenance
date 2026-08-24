@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createJobCardWithTasks } from '@/lib/actions/jobCard';
+import { SubmitButton } from '@/components/SubmitButton';
 
 export default async function InspectionDetailPage({
   params,
@@ -70,9 +71,9 @@ export default async function InspectionDetailPage({
             </select>
           </div>
         ))}
-        <button type="submit" className="bg-black p-2 text-white">
+        <SubmitButton pendingLabel="Creating…" className="bg-black p-2 text-white">
           Create Job Card
-        </button>
+        </SubmitButton>
       </form>
     </div>
   );
