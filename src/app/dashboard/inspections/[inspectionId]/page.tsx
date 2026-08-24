@@ -33,7 +33,7 @@ export default async function InspectionDetailPage({
 
       <form action={createJobCardWithTasks} className="flex flex-col gap-3">
         <input type="hidden" name="intakeId" value={inspection?.intake_id} />
-        <h2 className="font-semibold">Create Job Card</h2>
+        <h2 className="font-semibold">New Job Card</h2>
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex gap-2">
             <input name="taskDescription" placeholder="Task description" className="flex-1 border p-2" />

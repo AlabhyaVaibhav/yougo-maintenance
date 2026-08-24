@@ -1,7 +1,9 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { allTasksDone } from '@/lib/domain/jobCard';
 
 export async function createJobCardWithTasks(formData: FormData) {
   const intakeId = String(formData.get('intakeId'));
@@ -28,4 +30,40 @@ export async function createJobCardWithTasks(formData: FormData) {
   if (tasksError) throw tasksError;
 
   redirect(`/dashboard/job-cards/${jobCard.id}`);
+}
+
+export async function updateTaskCost(formData: FormData) {
+  const taskId = String(formData.get('taskId'));
+  const jobCardId = String(formData.get('jobCardId'));
+  const partsCost = Number(formData.get('partsCost'));
+  const laborCost = Number(formData.get('laborCost'));
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from('job_card_tasks')
+    .update({ parts_cost: partsCost, labor_cost: laborCost })
+    .eq('id', taskId);
+  if (error) throw error;
+
+  revalidatePath(`/dashboard/job-cards/${jobCardId}`);
+}
+
+export async function closeJobCard(formData: FormData) {
+  const jobCardId = String(formData.get('jobCardId'));
+  const supabase = await createClient();
+
+  const { data: tasks, error: tasksError } = await supabase
+    .from('job_card_tasks')
+    .select('status')
+    .eq('job_card_id', jobCardId);
+  if (tasksError) throw tasksError;
+
+  if (!allTasksDone(tasks ?? [])) {
+    throw new Error('Cannot close a job card with unfinished tasks');
+  }
+
+  const { error } = await supabase.from('job_cards').update({ status: 'closed' }).eq('id', jobCardId);
+  if (error) throw error;
+
+  revalidatePath(`/dashboard/job-cards/${jobCardId}`);
 }
